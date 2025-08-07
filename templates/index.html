@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Audio Processor - Matchmaking Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .main-container {
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .upload-card {
+            background: var(--card-background);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            padding: 4rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-dark);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .upload-subtext {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .language-selector {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .language-selector label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: var(--text-primary);
+        }
+
+        .language-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .language-btn {
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .language-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .progress-card {
+            background: var(--card-background);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+            color: var(--primary-color);
+        }
+
+        .progress-info h4 {
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .progress-info p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .progress-bar-container {
+            background: #f1f5f9;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--success-color) 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-status {
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .results-card {
+            background: var(--card-background);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .results-header h3 {
+            color: var(--success-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .analysis-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .analysis-section h5 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .analysis-section h5 i {
+            margin-right: 0.5rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .rating-stars {
+            color: #fbbf24;
+        }
+
+        .urgency-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .urgency-low { background: #dcfce7; color: #166534; }
+        .urgency-medium { background: #fef3c7; color: #92400e; }
+        .urgency-high { background: #fee2e2; color: #991b1b; }
+
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .recommendations-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .transcript-section {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .transcript-text {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn-custom {
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success-custom:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .upload-card {
+                padding: 2rem 1rem;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+
+            .language-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-heart"></i> Hindi Audio Processor</h1>
+                <p>AI-Powered Matchmaking Call Analysis</p>
+                <div style="margin-top: 1rem; font-size: 1.1rem; font-weight: 500; opacity: 0.8;">
+                    Powered by <strong>Quansys.AI</strong>
+                </div>
+            </div>
+
+            <!-- Upload Card -->
+            <div class="upload-card" id="uploadCard">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Drop your Hindi audio file here</div>
+                    <div class="upload-subtext">or click to browse (MP3, WAV, M4A, FLAC, OGG)</div>
+                    <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,.flac,.ogg" style="display: none;">
+                </div>
+
+                <div class="language-selector">
+                    <label>Analysis Output Language:</label>
+                    <div class="language-buttons">
+                        <button class="language-btn active" data-lang="english">
+                            <i class="fas fa-globe"></i> English
+                        </button>
+                        <button class="language-btn" data-lang="hindi">
+                            <i class="fas fa-language"></i> हिंदी
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="progress-card" id="progressCard">
+                <div class="progress-header">
+                    <div class="progress-icon">
+                        <i class="fas fa-cog fa-spin"></i>
+                    </div>
+                    <div class="progress-info">
+                        <h4 id="progressTitle">Processing Audio...</h4>
+                        <p id="progressSubtitle">Analyzing your Hindi call recording</p>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-status" id="progressStatus">Initializing...</div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="results-card" id="resultsCard">
+                <div class="results-header">
+                    <h3><i class="fas fa-check-circle"></i> Analysis Complete!</h3>
+                    <p>Your Hindi call has been successfully analyzed</p>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="analysis-section">
+                    <h5><i class="fas fa-file-alt"></i> Call Summary</h5>
+                    <div id="callSummary" class="transcript-text"></div>
+                </div>
+
+                <!-- Analysis Grid -->
+                <div class="analysis-grid" id="analysisGrid">
+                    <!-- Customer Profile -->
+                    <div class="analysis-section">
+                        <h5><i class="fas fa-user"></i> Customer Profile</h5>
+                        <div id="customerProfile"></div>
+                    </div>
+
+                    <!-- Matchmaking Preferences -->
+                    <div class="analysis-section">
+                        <h5><i class="fas fa-heart"></i> Matchmaking Preferences</h5>
+                        <div id="matchmakingPrefs"></div>
+                    </div>
+
+                    <!-- Urgency Analysis -->
+                    <div class="analysis-section">
+                        <h5><i class="fas fa-clock"></i> Urgency Analysis</h5>
+                        <div id="urgencyAnalysis"></div>
+                    </div>
+
+                    <!-- Business Intelligence -->
+                    <div class="analysis-section">
+                        <h5><i class="fas fa-chart-line"></i> Business Intelligence</h5>
+                        <div id="businessIntel"></div>
+                    </div>
+
+                    <!-- Call Quality Metrics -->
+                    <div class="analysis-section">
+                        <h5><i class="fas fa-star"></i> Call Quality</h5>
+                        <div id="callQuality"></div>
+                    </div>
+
+                    <!-- Transcript -->
+                    <div class="analysis-section" style="grid-column: 1 / -1;">
+                        <h5><i class="fas fa-quote-left"></i> Original Transcript</h5>
+                        <div class="transcript-section">
+                            <div id="originalTranscript" class="transcript-text"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn-custom btn-primary-custom" onclick="processNewFile()">
+                        <i class="fas fa-plus"></i> Process New File
+                    </button>
+                    <button class="btn-custom btn-success-custom" onclick="exportResults()">
+                        <i class="fas fa-download"></i> Export Results
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message hidden" id="errorMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentJobId = null;
+        let selectedLanguage = 'english';
+        let currentResults = null;
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadCard = document.getElementById('uploadCard');
+        const progressCard = document.getElementById('progressCard');
+        const resultsCard = document.getElementById('resultsCard');
+        const errorMessage = document.getElementById('errorMessage');
+        const languageButtons = document.querySelectorAll('.language-btn');
+
+        // Language selection
+        languageButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                languageButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedLanguage = btn.dataset.lang;
+            });
+        });
+
+        // File upload handling
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        async function processFile(file) {
+            try {
+                hideError();
+                showProgress();
+
+                // Create form data
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('output_language', selectedLanguage);
+
+                // Upload file
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Upload failed');
+                }
+
+                currentJobId = result.job_id;
+                pollJobStatus();
+
+            } catch (error) {
+                showError(error.message);
+                hideProgress();
+            }
+        }
+
+        async function pollJobStatus() {
+            if (!currentJobId) return;
+
+            try {
+                const response = await fetch(`/api/status/${currentJobId}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to get status');
+                }
+
+                const status = result.data.status;
+                updateProgress(status);
+
+                if (status === 'completed') {
+                    await loadResults();
+                } else if (status === 'failed') {
+                    throw new Error('Processing failed');
+                } else {
+                    // Continue polling
+                    setTimeout(pollJobStatus, 2000);
+                }
+
+            } catch (error) {
+                showError(error.message);
+                hideProgress();
+            }
+        }
+
+        async function loadResults() {
+            try {
+                const response = await fetch(`/api/result/${currentJobId}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to load results');
+                }
+
+                currentResults = result.data;
+                displayResults(result.data);
+                showResults();
+
+            } catch (error) {
+                showError(error.message);
+                hideProgress();
+            }
+        }
+
+        function updateProgress(status) {
+            const progressBar = document.getElementById('progressBar');
+            const progressStatus = document.getElementById('progressStatus');
+            const progressTitle = document.getElementById('progressTitle');
+
+            switch (status) {
+                case 'pending':
+                    progressBar.style.width = '10%';
+                    progressStatus.textContent = 'Queued for processing...';
+                    break;
+                case 'processing':
+                    progressBar.style.width = '60%';
+                    progressStatus.textContent = 'Analyzing audio and generating insights...';
+                    progressTitle.textContent = 'AI Analysis in Progress';
+                    break;
+                case 'completed':
+                    progressBar.style.width = '100%';
+                    progressStatus.textContent = 'Analysis complete!';
+                    progressTitle.textContent = 'Processing Complete';
+                    break;
+            }
+        }
+
+        function displayResults(data) {
+            const analysis = data.matchmaking_analysis;
+
+            // Call Summary
+            document.getElementById('callSummary').textContent = analysis.concise_summary;
+
+            // Customer Profile
+            const customerProfile = document.getElementById('customerProfile');
+            customerProfile.innerHTML = createMetricRows([
+                ['Age Group', analysis.customer_profile.age_group || 'Not specified'],
+                ['Education', analysis.customer_profile.education_level || 'Not specified'],
+                ['Profession', analysis.customer_profile.profession || 'Not specified'],
+                ['Location', analysis.customer_profile.location || 'Not specified'],
+                ['Communication Style', analysis.customer_profile.communication_style || 'Not specified']
+            ]);
+
+            // Matchmaking Preferences
+            const matchmakingPrefs = document.getElementById('matchmakingPrefs');
+            matchmakingPrefs.innerHTML = createMetricRows([
+                ['Partner Age', analysis.matchmaking_preferences.partner_age_range || 'Not specified'],
+                ['Education Preference', analysis.matchmaking_preferences.education_preference || 'Not specified'],
+                ['Profession Preference', analysis.matchmaking_preferences.profession_preference || 'Not specified'],
+                ['Location Preference', analysis.matchmaking_preferences.location_preference || 'Not specified'],
+                ['Cultural Requirements', analysis.matchmaking_preferences.cultural_requirements || 'Not specified']
+            ]);
+
+            // Urgency Analysis
+            const urgencyAnalysis = document.getElementById('urgencyAnalysis');
+            const urgencyLevel = analysis.urgency_analysis.urgency_level;
+            const urgencyClass = urgencyLevel <= 2 ? 'urgency-low' : urgencyLevel <= 3 ? 'urgency-medium' : 'urgency-high';
+            const urgencyText = urgencyLevel <= 2 ? 'Low' : urgencyLevel <= 3 ? 'Medium' : 'High';
+            
+            urgencyAnalysis.innerHTML = createMetricRows([
+                ['Urgency Level', `<span class="urgency-badge ${urgencyClass}">${urgencyText} (${urgencyLevel}/5)</span>`],
+                ['Seriousness Score', `${analysis.urgency_analysis.seriousness_score}/5`],
+                ['Timeline', analysis.urgency_analysis.timeline_expectation || 'Not specified'],
+                ['Budget Indicators', analysis.urgency_analysis.budget_indicators || 'Not mentioned']
+            ]);
+
+            // Business Intelligence
+            const businessIntel = document.getElementById('businessIntel');
+            const conversionPercent = Math.round(analysis.business_intelligence.conversion_probability * 100);
+            businessIntel.innerHTML = createMetricRows([
+                ['Lead Quality', `${analysis.business_intelligence.lead_quality_score}/5`],
+                ['Conversion Probability', `${conversionPercent}%`],
+                ['Recommended Service', analysis.business_intelligence.recommended_service_tier || 'Not specified'],
+                ['Follow-up Priority', analysis.business_intelligence.follow_up_priority]
+            ]);
+
+            // Add recommendations
+            if (analysis.business_intelligence.follow_up_recommendations.length > 0) {
+                businessIntel.innerHTML += '<div style="margin-top: 1rem;"><strong>Recommendations:</strong><ul class="recommendations-list">';
+                analysis.business_intelligence.follow_up_recommendations.forEach(rec => {
+                    businessIntel.innerHTML += `<li>${rec}</li>`;
+                });
+                businessIntel.innerHTML += '</ul></div>';
+            }
+
+            // Call Quality
+            const callQuality = document.getElementById('callQuality');
+            callQuality.innerHTML = createMetricRows([
+                ['Customer Satisfaction', createStarRating(data.disposition.customer_satisfaction)],
+                ['Agent Performance', createStarRating(data.disposition.agent_performance)],
+                ['Call Quality', createStarRating(data.disposition.call_quality)],
+                ['Call Disposition', data.disposition.type.replace('_', ' ').toUpperCase()]
+            ]);
+
+            // Original Transcript
+            document.getElementById('originalTranscript').innerHTML = `
+                <p><strong>Confidence:</strong> ${Math.round(data.stt_result.confidence * 100)}%</p>
+                <p><strong>Engine:</strong> ${data.stt_result.engine_used}</p>
+                <p><strong>Duration:</strong> ${Math.round(data.audio_duration)} seconds</p>
+                <hr>
+                <p>${data.stt_result.transcript}</p>
+            `;
+        }
+
+        function createMetricRows(metrics) {
+            return metrics.map(([label, value]) => `
+                <div class="metric-row">
+                    <span class="metric-label">${label}:</span>
+                    <span class="metric-value">${value}</span>
+                </div>
+            `).join('');
+        }
+
+        function createStarRating(rating) {
+            const stars = [];
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    stars.push('<i class="fas fa-star rating-stars"></i>');
+                } else {
+                    stars.push('<i class="far fa-star rating-stars"></i>');
+                }
+            }
+            return `${stars.join('')} (${rating}/5)`;
+        }
+
+        function showProgress() {
+            uploadCard.style.display = 'none';
+            progressCard.style.display = 'block';
+            resultsCard.style.display = 'none';
+        }
+
+        function showResults() {
+            uploadCard.style.display = 'none';
+            progressCard.style.display = 'none';
+            resultsCard.style.display = 'block';
+        }
+
+        function hideProgress() {
+            progressCard.style.display = 'none';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+
+        function processNewFile() {
+            uploadCard.style.display = 'block';
+            progressCard.style.display = 'none';
+            resultsCard.style.display = 'none';
+            fileInput.value = '';
+            currentJobId = null;
+            currentResults = null;
+            hideError();
+        }
+
+        function exportResults() {
+            if (!currentResults) return;
+            
+            const dataStr = JSON.stringify(currentResults, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `hindi_call_analysis_${currentJobId}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

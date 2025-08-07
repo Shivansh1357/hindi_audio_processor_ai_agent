@@ -1,0 +1,62 @@
+# Hindi Audio Processor Environment Configuration
+# Copy this file to .env and fill in your actual values
+
+# Project Settings
+ENVIRONMENT=development
+PROJECT_NAME="Hindi Audio Call Processor"
+
+# Directory Paths (relative to project root)
+RECORDINGS_DIR=hindi_audio_processor/recordings
+OUTPUTS_DIR=hindi_audio_processor/outputs
+
+# STT Engine Configuration
+PREFERRED_STT_ENGINE=deepgram
+# Available engines: deepgram, google, azure, whisper
+
+# Deepgram Configuration (Primary STT Engine)
+DEEPGRAM_API_KEY=your_deepgram_api_key_here
+DEEPGRAM_MODEL=nova-2
+DEEPGRAM_LANGUAGE=hi
+
+# Google Cloud Speech Configuration
+GOOGLE_APPLICATION_CREDENTIALS=path/to/google-credentials.json
+GOOGLE_PROJECT_ID=your_google_project_id
+GOOGLE_LANGUAGE_CODE=hi-IN
+
+# Azure Cognitive Services Configuration
+AZURE_SPEECH_KEY=your_azure_speech_key
+AZURE_SPEECH_REGION=your_azure_region
+AZURE_LANGUAGE_CODE=hi-IN
+
+# OpenAI Whisper Configuration
+OPENAI_API_KEY=your_openai_api_key
+WHISPER_MODEL=whisper-1
+
+# AWS Bedrock Configuration (for analysis)
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=your_aws_access_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret_key
+BEDROCK_MODEL=anthropic.claude-3-5-sonnet-20241022-v2:0
+
+# MongoDB Configuration (optional - for storing results)
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DB=hindi_audio_analysis
+
+# Processing Configuration
+MAX_AUDIO_DURATION=3600  # seconds (1 hour)
+CHUNK_SIZE=30  # seconds
+MAX_FILE_SIZE_MB=100
+MAX_CONCURRENT_PROCESSES=3
+ENABLE_PARALLEL_PROCESSING=true
+
+# Analysis Configuration
+SUMMARY_POINTS=5
+ANALYSIS_LANGUAGE=hindi
+ENABLE_SENTIMENT_ANALYSIS=true
+
+# Logging Configuration
+LOG_LEVEL=INFO
+LOG_FILE=hindi_audio_processor/logs/processor.log
+
+# Output Configuration
+OUTPUT_FORMAT=json  # json, csv, xml
